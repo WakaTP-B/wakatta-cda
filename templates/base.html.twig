@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
 	<head>
 		<meta charset="UTF-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<meta name="description" content="Wakatta! - Apprends le japonais gratuitement : vocabulaire, hiragana et progression personnalisée pour francophones débutants.">
 
 		<title>
 			{% block title %}
@@ -41,6 +42,11 @@
 				<img src="{{ asset('images/Wakatta_Mini.png') }}" alt="Wakatta!" class="h-10 w-10 rounded-full">
 			</a>
 
+			{# Logo slogan #}
+			<img
+			src="{{ asset('images/Slogan.png') }}" alt="Slogan" class="h-8 w-30">
+
+
 			{# Burger menu Stimulus #}
 			<button
 				type="button" aria-label="Menu" data-action="click->menu#toggle" class="text-encre">
@@ -53,7 +59,7 @@
 				</svg>
 
 				{# Icone burger Close #}
-				<svg data-menu-target="iconClose" class="hidden" width="28" height="28" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+				<svg data-menu-target="iconClose" class="hidden" width="24" height="28" viewbox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
 					<line x1="6" y1="6" x2="18" y2="18"/>
 					<line x1="18" y1="6" x2="6" y2="18"/>
 				</svg>
@@ -63,7 +69,7 @@
 		</header>
 
 		<div class="pt-16">
-			<div class="px-4 pt-4 pb-10 max-w-md mx-auto">
+			<div class="px-4 pt-4 pb-10 max-w-md md:max-w-2xl mx-auto">
 				{% set flashErrors = app.flashes('error') %}
 				{% set flashSuccess = app.flashes('success') %}
 
