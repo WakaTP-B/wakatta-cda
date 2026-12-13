@@ -45,7 +45,8 @@ services:
     healthcheck:
       disable: true
     depends_on:
-      - php
+      php:
+        condition: service_healthy
 
   ###> symfony/mercure-bundle ###
   ###< symfony/mercure-bundle ###
