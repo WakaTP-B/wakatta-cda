@@ -136,4 +136,15 @@ class Vocabulary
 
         return $this;
     }
+
+    public function getHiraganaFromParts(): string
+    {
+        $hiraganaParts = $this->getVocabularyHiraganas()->toArray();
+
+        usort($hiraganaParts, function (VocabularyHiragana $a, VocabularyHiragana $b) {
+            return $a->getPosition() <=> $b->getPosition();
+        });
+
+        return implode('', array_map(fn(VocabularyHiragana $part) => $part->getHiragana()->getCharacter(), $hiraganaParts));
+    }
 }
