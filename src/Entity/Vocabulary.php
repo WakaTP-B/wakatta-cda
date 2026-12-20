@@ -136,4 +136,23 @@ class Vocabulary
 
         return $this;
     }
+
+    /**
+     * @return Hiragana[] les hiragana du mot, dans l'ordre des positions
+     */
+    public function getOrderedHiraganas(): array
+    {
+        $hiraganaParts = $this->getVocabularyHiraganas()->toArray();
+
+        usort($hiraganaParts, function (VocabularyHiragana $a, VocabularyHiragana $b) {
+            return $a->getPosition() <=> $b->getPosition();
+        });
+
+        return array_map(fn(VocabularyHiragana $part) => $part->getHiragana(), $hiraganaParts);
+    }
+
+    public function getHiraganaFromParts(): string
+    {
+        return implode('', array_map(fn(Hiragana $h) => $h->getCharacter(), $this->getOrderedHiraganas()));
+    }
 }
