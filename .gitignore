@@ -28,6 +28,7 @@
 /var/bootstrap.php.cache
 /bin/*
 !bin/console
+!bin/phpunit
 !bin/symfony_requirements
 /vendor/
 
@@ -68,3 +69,8 @@
 /assets/vendor/
 ###< symfony/asset-mapper ###
 /.env
+
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+###< phpunit/phpunit ###
