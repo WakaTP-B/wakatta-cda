@@ -35,9 +35,7 @@ final class CompletionAnswerChecker
         array $submittedHiraganaIds,
         Session $session,
     ): array {
-        $vocabularyHiraganas = $vocabulary->getVocabularyHiraganas()->toArray();
-        usort($vocabularyHiraganas, fn($a, $b) => $a->getPosition() <=> $b->getPosition());
-        $correctIds = array_map(fn($vh) => $vh->getHiragana()->getId(), $vocabularyHiraganas);
+        $correctIds = array_map(fn($h) => $h->getId(), $vocabulary->getOrderedHiraganas());
 
         $isCorrect = $submittedHiraganaIds === $correctIds;
 
