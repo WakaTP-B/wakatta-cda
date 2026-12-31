@@ -19,8 +19,10 @@ class VocabularyRepository extends ServiceEntityRepository
     /**
      * Récupère un Vocabulary aléatoire par Difficulty.
      * $excludeIds permet d'éviter de retirer un mot déjà tombé dans la série en cours.
-     * SQL : 
+     * SQL :
+     *
      * @param int[] $excludeIds
+     *
      * @return Vocabulary|null Null si aucun mot n'existe pour cette difficulté
      */
     public function findVocabularyByDifficulty(string $difficultyName, array $excludeIds = []): ?Vocabulary
@@ -47,10 +49,11 @@ class VocabularyRepository extends ServiceEntityRepository
 
     /**
      * Récupère un Vocabulary random pour distracteurs
-     * Exclue mot correct, préviligie mots avec meme nbr de caractères
+     * Exclue mot correct, préviligie mots avec meme nbr de caractères.
      *
      * @param Vocabulary $exclude Vocabulary (la bonne réponse)
-     * @param int $count Nombre de fakes
+     * @param int        $count   Nombre de fakes
+     *
      * @return Vocabulary[]
      */
     public function findDistractors(Vocabulary $exclude, int $count = 3): array
@@ -68,17 +71,17 @@ class VocabularyRepository extends ServiceEntityRepository
 
         $sameLength = array_values(array_filter(
             $vocabularies,
-            fn(Vocabulary $v) => mb_strlen($v->getHiragana()) === $targetLength
+            fn (Vocabulary $v) => mb_strlen($v->getHiragana()) === $targetLength
         ));
         shuffle($sameLength);
         $distractors = array_slice($sameLength, 0, $count);
 
         // Si pas assez de mots de la même longueur, on complète avec les autres
         if (count($distractors) < $count) {
-            $usedIds = array_map(fn(Vocabulary $v) => $v->getId(), $distractors);
+            $usedIds = array_map(fn (Vocabulary $v) => $v->getId(), $distractors);
             $others = array_values(array_filter(
                 $vocabularies,
-                fn(Vocabulary $v) => !in_array($v->getId(), $usedIds, true)
+                fn (Vocabulary $v) => !in_array($v->getId(), $usedIds, true)
             ));
             shuffle($others);
             $distractors = array_merge($distractors, array_slice($others, 0, $count - count($distractors)));
@@ -137,7 +140,6 @@ class VocabularyRepository extends ServiceEntityRepository
 
     /**
      * Cherche le Vocabulary qui match exactement cette chaine hiragana.
-     * @return Vocabulary|null
      */
     public function findVocabularyByHiraganaString(string $hiragana): ?Vocabulary
     {
@@ -153,6 +155,7 @@ class VocabularyRepository extends ServiceEntityRepository
      * Utilise : expansion iterative de la grille (couverture maximale).
      *
      * @param string[] $romajiSet
+     *
      * @return Vocabulary[]
      */
     public function findVocabularyComposableFrom(array $romajiSet, int $minLength, int $maxLength): array

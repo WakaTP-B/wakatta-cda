@@ -148,11 +148,11 @@ class Vocabulary
             return $a->getPosition() <=> $b->getPosition();
         });
 
-        return array_map(fn(VocabularyHiragana $part) => $part->getHiragana(), $hiraganaParts);
+        return array_map(fn (VocabularyHiragana $part) => $part->getHiragana(), $hiraganaParts);
     }
 
     public function getHiraganaFromParts(): string
     {
-        return implode('', array_map(fn(Hiragana $h) => $h->getCharacter(), $this->getOrderedHiraganas()));
+        return implode('', array_map(fn (Hiragana $h) => $h->getCharacter(), $this->getOrderedHiraganas()));
     }
 }

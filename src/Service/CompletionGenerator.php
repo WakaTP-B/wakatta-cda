@@ -19,8 +19,10 @@ final class CompletionGenerator
         private readonly VocabularyRepository $vocabularyRepository,
         private readonly HiraganaRepository $hiraganaRepository,
         private readonly HiraganaGroupRepository $hiraganaGroupRepository,
-    ) {}
+    ) {
+    }
 
+    /** @param int[] $excludedVocabularyIds */
     public function generateQuestion(DifficultyLevel $difficulty, array $excludedVocabularyIds = []): ?CompletionQuestion
     {
         $vocabulary = $this->vocabularyRepository->findVocabularyByDifficulty($difficulty->value, $excludedVocabularyIds);
@@ -36,12 +38,12 @@ final class CompletionGenerator
     {
         // Les hiragana corrects, dans l'ordre du mot (grâce à VocabularyHiragana::position)
         $vocabularyHiraganas = $vocabulary->getVocabularyHiraganas()->toArray();
-        usort($vocabularyHiraganas, fn($a, $b) => $a->getPosition() <=> $b->getPosition());
+        usort($vocabularyHiraganas, fn ($a, $b) => $a->getPosition() <=> $b->getPosition());
 
-        $blanks = array_map(fn($vh) => $vh->getHiragana(), $vocabularyHiraganas);
-        $correctIds = array_map(fn(Hiragana $h) => $h->getId(), $blanks);
+        $blanks = array_map(fn ($vh) => $vh->getHiragana(), $vocabularyHiraganas);
+        $correctIds = array_map(fn (Hiragana $h) => $h->getId(), $blanks);
 
-        $distractors = $difficulty === DifficultyLevel::DIFFICILE
+        $distractors = DifficultyLevel::DIFFICILE === $difficulty
             ? $this->findVisualDistractors($blanks, $correctIds)
             : $this->hiraganaRepository->findRandomExcluding($correctIds, self::DISTRACTOR_COUNT);
 
@@ -51,7 +53,7 @@ final class CompletionGenerator
         return new CompletionQuestion(
             vocabulary: $vocabulary,
             difficulty: $difficulty,
-            showRomaji: $difficulty === DifficultyLevel::FACILE,
+            showRomaji: DifficultyLevel::FACILE === $difficulty,
             blanks: $blanks,
             choices: $choices,
         );
@@ -61,7 +63,8 @@ final class CompletionGenerator
      * Pour le niveau Difficile : cherche des hiragana visuellement proches de chaque hiragana correct du mot, complète avec du random si besoin.
      *
      * @param Hiragana[] $blanks
-     * @param int[] $correctIds
+     * @param int[]      $correctIds
+     *
      * @return Hiragana[]
      */
     private function findVisualDistractors(array $blanks, array $correctIds): array
@@ -81,7 +84,7 @@ final class CompletionGenerator
 
         // Si pas assez de distracteurs, on complète avec du random
         if (count($distractors) < self::DISTRACTOR_COUNT) {
-            $excludeIds = array_merge($correctIds, array_map(fn(Hiragana $h) => $h->getId(), $distractors));
+            $excludeIds = array_merge($correctIds, array_map(fn (Hiragana $h) => $h->getId(), $distractors));
             $filler = $this->hiraganaRepository->findRandomExcluding($excludeIds, self::DISTRACTOR_COUNT - count($distractors));
             $distractors = array_merge($distractors, $filler);
         }
@@ -92,22 +95,22 @@ final class CompletionGenerator
     }
 
     /**
-     * Reconstruit une question à partir d'une liste de choix déjà fixée
+     * Reconstruit une question à partir d'une liste de choix déjà fixée.
      *
      * @param int[] $choiceHiraganaIds
      */
     public function buildQuestionFromFixedChoices(Vocabulary $vocabulary, DifficultyLevel $difficulty, array $choiceHiraganaIds): CompletionQuestion
     {
         $vocabularyHiraganas = $vocabulary->getVocabularyHiraganas()->toArray();
-        usort($vocabularyHiraganas, fn($a, $b) => $a->getPosition() <=> $b->getPosition());
-        $blanks = array_map(fn($vh) => $vh->getHiragana(), $vocabularyHiraganas);
+        usort($vocabularyHiraganas, fn ($a, $b) => $a->getPosition() <=> $b->getPosition());
+        $blanks = array_map(fn ($vh) => $vh->getHiragana(), $vocabularyHiraganas);
 
         $choices = $this->hiraganaRepository->findByIdsPreservingOrder($choiceHiraganaIds);
 
         return new CompletionQuestion(
             vocabulary: $vocabulary,
             difficulty: $difficulty,
-            showRomaji: $difficulty === DifficultyLevel::FACILE,
+            showRomaji: DifficultyLevel::FACILE === $difficulty,
             blanks: $blanks,
             choices: $choices,
         );

@@ -11,8 +11,10 @@ final class QcmGenerator
 {
     public function __construct(
         private readonly VocabularyRepository $vocabularyRepository,
-    ) {}
+    ) {
+    }
 
+    /** @param int[] $excludedVocabularyIds */
     public function generateQuestion(DifficultyLevel $difficulty, array $excludedVocabularyIds = []): ?QcmQuestion
     {
         $vocabulary = $this->vocabularyRepository->findVocabularyByDifficulty($difficulty->value, $excludedVocabularyIds);
@@ -29,9 +31,10 @@ final class QcmGenerator
         };
     }
 
+    /** @param Vocabulary[] $distractors */
     private function buildFrenchChoiceQuestion(Vocabulary $vocabulary, array $distractors, DifficultyLevel $difficulty): QcmQuestion
     {
-        $choices = array_map(fn(Vocabulary $v) => $v->getFrench(), $distractors);
+        $choices = array_map(fn (Vocabulary $v) => $v->getFrench(), $distractors);
         $choices[] = $vocabulary->getFrench();
         shuffle($choices);
 
@@ -43,9 +46,10 @@ final class QcmGenerator
         );
     }
 
+    /** @param Vocabulary[] $distractors */
     private function buildHiraganaChoiceQuestion(Vocabulary $vocabulary, array $distractors, DifficultyLevel $difficulty): QcmQuestion
     {
-        $choices = array_map(fn(Vocabulary $v) => $v->getHiragana(), $distractors);
+        $choices = array_map(fn (Vocabulary $v) => $v->getHiragana(), $distractors);
         $choices[] = $vocabulary->getHiragana();
         shuffle($choices);
 
@@ -65,7 +69,7 @@ final class QcmGenerator
      */
     public function buildQuestionFromFixedChoices(Vocabulary $vocabulary, DifficultyLevel $difficulty, array $choices): QcmQuestion
     {
-        $correctAnswer = $difficulty === DifficultyLevel::FACILE
+        $correctAnswer = DifficultyLevel::FACILE === $difficulty
             ? $vocabulary->getFrench()
             : $vocabulary->getHiragana();
 

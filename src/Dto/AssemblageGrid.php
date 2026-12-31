@@ -14,5 +14,6 @@ final class AssemblageGrid
         public readonly DifficultyLevel $difficulty,
         public readonly bool $showRomaji,
         public readonly array $tiles,
-    ) {}
+    ) {
+    }
 }

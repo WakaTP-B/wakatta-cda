@@ -26,12 +26,14 @@ final class AssemblageAnswerChecker
         private readonly VocabularyRepository $vocabularyRepository,
         private readonly HiraganaRepository $hiraganaRepository,
         private readonly ActivityLogRepository $activityLogRepository,
-    ) {}
+    ) {
+    }
 
     /**
      * Rebuild le mot depuis les hiragana select, check si ca match un Vocabulary enregistre le resultat (ActivityLog + XpTransaction) et retourne le resultat.
      *
      * @param int[] $selectedHiraganaIds Ids des hiragana, dans l'ordre de sélection du joueur
+     *
      * @return array{result: string, xpAmount: int, vocabulary: ?Vocabulary}
      */
     public function checkAnswer(
@@ -42,12 +44,12 @@ final class AssemblageAnswerChecker
     ): array {
         // Rebuild le mot depuis depuis la selection du joueur
         $selectedHiraganas = $this->hiraganaRepository->findByIdsPreservingOrder($selectedHiraganaIds);
-        $submittedString = implode('', array_map(fn($h) => $h->getCharacter(), $selectedHiraganas));
+        $submittedString = implode('', array_map(fn ($h) => $h->getCharacter(), $selectedHiraganas));
 
         $vocabulary = $this->vocabularyRepository->findVocabularyByHiraganaString($submittedString);
 
         // Check si le mot match un Vocabulary, et si oui, check si déja trouvé dans cette session
-        if ($vocabulary === null) {
+        if (null === $vocabulary) {
             $result = 'failure';
         } elseif ($this->activityLogRepository->countSuccessForVocabularyInSession($session, $vocabulary) > 0) {
             $result = 'already_found';
@@ -60,7 +62,7 @@ final class AssemblageAnswerChecker
         $difficultyEntity = $this->difficultyRepository->findOneBy(['name' => $difficulty->value]);
         $xpRule = $this->xpRuleRepository->findByActivityAndDifficulty($activity, $difficultyEntity);
 
-        $xpAmount = $result === 'success' ? $xpRule->getXpSuccess() : $xpRule->getXpFailure();
+        $xpAmount = 'success' === $result ? $xpRule->getXpSuccess() : $xpRule->getXpFailure();
 
         // Création ActivityLog, pour garder un historique (pattern ledger)
         $activityLog = new ActivityLog();

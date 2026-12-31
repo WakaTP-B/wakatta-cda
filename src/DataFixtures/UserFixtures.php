@@ -17,7 +17,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 class UserFixtures extends Fixture implements DependentFixtureInterface
 {
     public function __construct(
-        private UserPasswordHasherInterface $passwordHasher
+        private UserPasswordHasherInterface $passwordHasher,
     ) {
     }
 
@@ -107,7 +107,7 @@ class UserFixtures extends Fixture implements DependentFixtureInterface
         ?Vocabulary $vocabulary,
         string $result,
         int $xpAmount,
-        ?Session $session
+        ?Session $session,
     ): void {
         $activityLog = new ActivityLog();
         $activityLog->setPlayer($player);

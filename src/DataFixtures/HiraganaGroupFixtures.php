@@ -32,7 +32,7 @@ class HiraganaGroupFixtures extends Fixture implements DependentFixtureInterface
 
             foreach ($romajiList as $romaji) {
                 /** @var Hiragana $hiragana */
-                $hiragana = $this->getReference('hiragana-' . $romaji, Hiragana::class);
+                $hiragana = $this->getReference('hiragana-'.$romaji, Hiragana::class);
 
                 $member = new HiraganaGroupMember();
                 $member->setHiragana($hiragana);

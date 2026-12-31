@@ -257,18 +257,18 @@ class VocabularyFixtures extends Fixture implements DependentFixtureInterface
             $vocabulary->setCreatedAt(new \DateTimeImmutable());
 
             /** @var Difficulty $difficulty */
-            $difficulty = $this->getReference('difficulty-' . $data['difficulty'], Difficulty::class);
+            $difficulty = $this->getReference('difficulty-'.$data['difficulty'], Difficulty::class);
             $vocabulary->setDifficulty($difficulty);
 
             $manager->persist($vocabulary);
-            $this->addReference('vocabulary-' . $data['romaji'], $vocabulary);
+            $this->addReference('vocabulary-'.$data['romaji'], $vocabulary);
 
             foreach ($data['parts'] as $position => $romaji) {
                 $vocabularyHiragana = new VocabularyHiragana();
                 $vocabularyHiragana->setVocabulary($vocabulary);
 
                 /** @var Hiragana $hiragana */
-                $hiragana = $this->getReference('hiragana-' . $romaji, Hiragana::class);
+                $hiragana = $this->getReference('hiragana-'.$romaji, Hiragana::class);
                 $vocabularyHiragana->setHiragana($hiragana);
 
                 $vocabularyHiragana->setPosition($position + 1);
