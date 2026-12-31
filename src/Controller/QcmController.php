@@ -114,7 +114,7 @@ final class QcmController extends AbstractController
         $session = $sessionManager->findOngoingSession((int) $sessionId, $user);
 
         $result = $qcmAnswerChecker->checkAnswer(
-            user: $user(),
+            user: $user,
             vocabulary: $vocabulary,
             difficulty: $difficulty,
             submittedAnswer: $submittedAnswer,
