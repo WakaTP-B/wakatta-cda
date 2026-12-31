@@ -32,7 +32,7 @@ class ReferenceDataFixtures extends Fixture
             $difficulty->setName($data['name']);
             $difficulty->setLabelJp($data['labelJp']);
             $manager->persist($difficulty);
-            $this->addReference('difficulty-' . $key, $difficulty);
+            $this->addReference('difficulty-'.$key, $difficulty);
             $difficultyEntities[$key] = $difficulty;
         }
 
@@ -49,7 +49,7 @@ class ReferenceDataFixtures extends Fixture
             $activity = new Activity();
             $activity->setName($name);
             $manager->persist($activity);
-            $this->addReference('activity-' . $key, $activity);
+            $this->addReference('activity-'.$key, $activity);
             $activityEntities[$key] = $activity;
         }
 

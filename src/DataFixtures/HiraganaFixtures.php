@@ -11,7 +11,6 @@ class HiraganaFixtures extends Fixture
     public function load(ObjectManager $manager): void
     {
         $hiraganaData = [
-
             // Voyelles
             ['character' => 'あ', 'romaji' => 'a', 'position' => 1, 'strokeCount' => 3],
             ['character' => 'い', 'romaji' => 'i', 'position' => 2, 'strokeCount' => 2],
@@ -89,7 +88,7 @@ class HiraganaFixtures extends Fixture
             $hiragana->setPosition($data['position']);
             $hiragana->setStrokeCount($data['strokeCount']);
             $manager->persist($hiragana);
-            $this->addReference('hiragana-' . $data['romaji'], $hiragana);
+            $this->addReference('hiragana-'.$data['romaji'], $hiragana);
             $hiraganaEntities[$data['romaji']] = $hiragana;
         }
 

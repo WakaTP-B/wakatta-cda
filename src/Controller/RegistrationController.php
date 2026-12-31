@@ -23,7 +23,7 @@ class RegistrationController extends AbstractController
         EntityManagerInterface $entityManager,
         UserAuthenticatorInterface $userAuthenticator,
         #[Autowire(service: 'security.authenticator.form_login.main')]
-        FormLoginAuthenticator $formLoginAuthenticator
+        FormLoginAuthenticator $formLoginAuthenticator,
     ): Response {
         $user = new User();
         $form = $this->createForm(RegistrationFormType::class, $user);

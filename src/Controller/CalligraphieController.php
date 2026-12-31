@@ -2,13 +2,15 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
 use App\Repository\HiraganaRepository;
 use App\Service\CalligraphieEvaluator;
-use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class CalligraphieController extends AbstractController
@@ -92,10 +94,10 @@ final class CalligraphieController extends AbstractController
 
     #[Route('/hiragana/calligraphie/evaluation/reponse', name: 'app_activity_calligraphie_evaluation_reponse', methods: ['POST'])]
     #[IsGranted('ROLE_USER')]
-    public function evaluationReponse(Request $request, CalligraphieEvaluator $calligraphieEvaluator): JsonResponse
+    public function evaluationReponse(Request $request, CalligraphieEvaluator $calligraphieEvaluator, #[CurrentUser] User $user): JsonResponse
     {
         $result = $request->request->get('result');
-        $xpAmount = $calligraphieEvaluator->evaluate($this->getUser(), $result);
+        $xpAmount = $calligraphieEvaluator->evaluate($user, $result);
 
         return $this->json(['xpAmount' => $xpAmount]);
     }

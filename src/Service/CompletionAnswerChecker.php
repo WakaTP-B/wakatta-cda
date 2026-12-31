@@ -20,13 +20,15 @@ final class CompletionAnswerChecker
         private readonly ActivityRepository $activityRepository,
         private readonly DifficultyRepository $difficultyRepository,
         private readonly XpRuleRepository $xpRuleRepository,
-    ) {}
+    ) {
+    }
 
     /**
-     * Vérifie la séquence de hiragana soumise, enregistre le résultat en BDD
+     * Vérifie la séquence de hiragana soumise, enregistre le résultat en BDD.
      *
      * @param int[] $submittedHiraganaIds La séquence proposée par le joueur, dans l'ordre cliqué
-     * @return array{isCorrect: bool, xpAmount: int}
+     *
+     * @return array{isCorrect: bool, xpAmount: int, correctWord: ?string, correctRomaji: ?string}
      */
     public function checkAnswer(
         User $user,
@@ -35,9 +37,7 @@ final class CompletionAnswerChecker
         array $submittedHiraganaIds,
         Session $session,
     ): array {
-        $vocabularyHiraganas = $vocabulary->getVocabularyHiraganas()->toArray();
-        usort($vocabularyHiraganas, fn($a, $b) => $a->getPosition() <=> $b->getPosition());
-        $correctIds = array_map(fn($vh) => $vh->getHiragana()->getId(), $vocabularyHiraganas);
+        $correctIds = array_map(fn ($h) => $h->getId(), $vocabulary->getOrderedHiraganas());
 
         $isCorrect = $submittedHiraganaIds === $correctIds;
 

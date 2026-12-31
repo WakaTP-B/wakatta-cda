@@ -16,6 +16,7 @@ class HiraganaGroupRepository extends ServiceEntityRepository
     {
         parent::__construct($registry, HiraganaGroup::class);
     }
+
     /**
      * Trouve les hiragana visuellement proches d'un hiragana donné
      * (même groupe de type 'visual'), en excluant le hiragana lui-même.
@@ -48,5 +49,4 @@ class HiraganaGroupRepository extends ServiceEntityRepository
 
         return array_slice($similar, 0, $count);
     }
-
 }

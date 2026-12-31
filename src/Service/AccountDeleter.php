@@ -4,16 +4,16 @@ namespace App\Service;
 
 use App\Entity\User;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\Security\Core\Exception\BadCredentialsException;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
-
+use Symfony\Component\Security\Core\Exception\BadCredentialsException;
 
 final class AccountDeleter
 {
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly UserPasswordHasherInterface $userPasswordHasher,
-    ) {}
+    ) {
+    }
 
     /**
      * Verifie le mot de passe puis supprime definitivement le compte (RGPD).

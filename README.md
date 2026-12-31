@@ -15,6 +15,7 @@ Rien d'autre à installer : PHP, Composer et PostgreSQL tournent entièrement da
 ```bash
 git clone https://github.com/WakaTP-B/wakatta.git
 cd wakatta
+cp .env.example .env   # remplacer les valeurs ChangeMe
 docker compose up
 ```
 

@@ -19,7 +19,7 @@ class XpRuleRepository extends ServiceEntityRepository
     }
 
     /**
-     * Récupère XpRule pour Activity et Difficulty selected
+     * Récupère XpRule pour Activity et Difficulty selected.
      */
     public function findByActivityAndDifficulty(Activity $activity, Difficulty $difficulty): ?XpRule
     {
