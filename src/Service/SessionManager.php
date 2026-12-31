@@ -17,7 +17,8 @@ final class SessionManager
         private readonly SessionRepository $sessionRepository,
         private readonly ActivityLogRepository $activityLogRepository,
         private readonly EntityManagerInterface $entityManager,
-    ) {}
+    ) {
+    }
 
     /**
      * Crée une toute nouvelle série de QUESTIONS_PER_SESSION questions.
@@ -42,7 +43,7 @@ final class SessionManager
     {
         $session = $this->sessionRepository->find($sessionId);
 
-        if ($session === null || $session->getPlayer() !== $user || $session->getEndedAt() !== null) {
+        if (null === $session || $session->getPlayer() !== $user || null !== $session->getEndedAt()) {
             return null;
         }
 
@@ -55,13 +56,13 @@ final class SessionManager
     }
 
     /**
-     * Récupère une session par son id, pour le joueur donné
+     * Récupère une session par son id, pour le joueur donné.
      */
     public function getSessionForUser(int $sessionId, User $user): ?Session
     {
         $session = $this->sessionRepository->find($sessionId);
 
-        if ($session === null || $session->getPlayer() !== $user) {
+        if (null === $session || $session->getPlayer() !== $user) {
             return null;
         }
 
@@ -74,7 +75,7 @@ final class SessionManager
      */
     public function closeSession(Session $session): void
     {
-        if ($session->getEndedAt() === null) {
+        if (null === $session->getEndedAt()) {
             $session->setEndedAt(new \DateTimeImmutable());
             $this->entityManager->flush();
         }

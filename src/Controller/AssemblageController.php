@@ -10,10 +10,10 @@ use App\Service\AssemblageAnswerChecker;
 use App\Service\AssemblageGenerator;
 use App\Service\SessionManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class AssemblageController extends AbstractController
@@ -27,7 +27,7 @@ final class AssemblageController extends AbstractController
         AssemblageGenerator $assemblageGenerator,
         SessionManager $sessionManager,
         XpTransactionRepository $xpTransactionRepository,
-        #[CurrentUser] User $user
+        #[CurrentUser] User $user,
     ): Response {
         $levelParam = $request->query->get('level');
 
@@ -42,12 +42,12 @@ final class AssemblageController extends AbstractController
         $httpSession = $request->getSession();
 
         $sessionIdParam = $httpSession->get('assemblage_active_session_id');
-        $storedGrid = $sessionIdParam !== null ? $httpSession->get('assemblage_grid_' . $sessionIdParam) : null;
+        $storedGrid = null !== $sessionIdParam ? $httpSession->get('assemblage_grid_'.$sessionIdParam) : null;
 
-        if ($sessionIdParam !== null && $storedGrid !== null) {
+        if (null !== $sessionIdParam && null !== $storedGrid) {
             $session = $sessionManager->findOngoingSession((int) $sessionIdParam, $user);
 
-            if ($session === null) {
+            if (null === $session) {
                 return $this->redirectToRoute('app_dashboard');
             }
 
@@ -57,7 +57,7 @@ final class AssemblageController extends AbstractController
                 $sessionManager->closeSessionAndSaveTotalXp($session, $xpTransactionRepository);
 
                 $httpSession->remove('assemblage_active_session_id');
-                $httpSession->remove('assemblage_grid_' . $session->getId());
+                $httpSession->remove('assemblage_grid_'.$session->getId());
 
                 return $this->redirectToRoute('app_activity_assemblage_recap', [
                     'session' => $session->getId(),
@@ -82,17 +82,17 @@ final class AssemblageController extends AbstractController
         // Nouvelle session + nouvelle grille, fixees en session HTTP
         $grid = $assemblageGenerator->generateGrid($difficulty);
 
-        if ($grid === null) {
+        if (null === $grid) {
             $this->addFlash('error', 'Pas assez de vocabulaire disponible pour ce niveau.');
 
             return $this->redirectToRoute('app_dashboard');
         }
 
         $session = $sessionManager->createSession($user);
-        $tileIds = array_map(fn($hiragana) => $hiragana->getId(), $grid->tiles);
+        $tileIds = array_map(fn ($hiragana) => $hiragana->getId(), $grid->tiles);
 
         $httpSession->set('assemblage_active_session_id', $session->getId());
-        $httpSession->set('assemblage_grid_' . $session->getId(), $tileIds);
+        $httpSession->set('assemblage_grid_'.$session->getId(), $tileIds);
 
         return $this->redirectToRoute('app_activity_assemblage', [
             'level' => $difficulty->value,
@@ -105,7 +105,7 @@ final class AssemblageController extends AbstractController
         Request $request,
         AssemblageAnswerChecker $assemblageAnswerChecker,
         SessionManager $sessionManager,
-        #[CurrentUser] User $user
+        #[CurrentUser] User $user,
     ): Response {
         $selectedIdsParam = $request->request->get('selected');
         $levelParam = $request->request->get('difficulty');
@@ -114,7 +114,7 @@ final class AssemblageController extends AbstractController
         $difficulty = DifficultyLevel::from($levelParam);
         $session = $sessionManager->findOngoingSession((int) $sessionIdParam, $user);
 
-        if ($session === null) {
+        if (null === $session) {
             throw $this->createNotFoundException();
         }
 
@@ -141,14 +141,14 @@ final class AssemblageController extends AbstractController
         Request $request,
         SessionManager $sessionManager,
         XpTransactionRepository $xpTransactionRepository,
-        #[CurrentUser] User $user
+        #[CurrentUser] User $user,
     ): Response {
         $sessionIdParam = $request->request->get('sessionId');
         $levelParam = $request->request->get('difficulty');
 
         $session = $sessionManager->getSessionForUser((int) $sessionIdParam, $user);
 
-        if ($session === null) {
+        if (null === $session) {
             throw $this->createNotFoundException();
         }
 
@@ -156,7 +156,7 @@ final class AssemblageController extends AbstractController
         $sessionManager->closeSessionAndSaveTotalXp($session, $xpTransactionRepository);
 
         $request->getSession()->remove('assemblage_active_session_id');
-        $request->getSession()->remove('assemblage_grid_' . $session->getId());
+        $request->getSession()->remove('assemblage_grid_'.$session->getId());
 
         return $this->redirectToRoute('app_activity_assemblage_recap', [
             'session' => $session->getId(),
@@ -170,13 +170,13 @@ final class AssemblageController extends AbstractController
         Request $request,
         SessionManager $sessionManager,
         ActivityLogRepository $activityLogRepository,
-        #[CurrentUser] User $user
+        #[CurrentUser] User $user,
     ): Response {
         $sessionId = (int) $request->query->get('session');
         $difficulty = DifficultyLevel::from($request->query->get('difficulty'));
         $session = $sessionManager->getSessionForUser($sessionId, $user);
 
-        if ($session === null) {
+        if (null === $session) {
             return $this->redirectToRoute('app_dashboard');
         }
 

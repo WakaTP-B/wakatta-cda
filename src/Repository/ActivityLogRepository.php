@@ -19,7 +19,7 @@ class ActivityLogRepository extends ServiceEntityRepository
     }
 
     /**
-     * Count attempt / session
+     * Count attempt / session.
      */
     public function countForSession(Session $session): int
     {
@@ -30,8 +30,9 @@ class ActivityLogRepository extends ServiceEntityRepository
             ->getQuery()
             ->getSingleScalarResult();
     }
+
     /**
-     * Count bonnes réponses / session
+     * Count bonnes réponses / session.
      */
     public function countSuccessForSession(Session $session): int
     {
@@ -97,6 +98,6 @@ class ActivityLogRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
 
-        return array_map(fn(ActivityLog $log) => $log->getVocabulary(), $activityLogs);
+        return array_map(fn (ActivityLog $log) => $log->getVocabulary(), $activityLogs);
     }
 }

@@ -11,10 +11,10 @@ use App\Service\CompletionAnswerChecker;
 use App\Service\CompletionGenerator;
 use App\Service\SessionManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class CompletionController extends AbstractController
@@ -27,7 +27,7 @@ final class CompletionController extends AbstractController
         SessionManager $sessionManager,
         ActivityLogRepository $activityLogRepository,
         VocabularyRepository $vocabularyRepository,
-        #[CurrentUser] User $user
+        #[CurrentUser] User $user,
     ): Response {
         $levelParam = $request->query->get('level');
 
@@ -43,19 +43,19 @@ final class CompletionController extends AbstractController
 
         $sessionIdParam = $httpSession->get('completion_active_session_id');
 
-        $session = $sessionIdParam !== null
+        $session = null !== $sessionIdParam
             ? $sessionManager->findOngoingSession((int) $sessionIdParam, $user())
             : null;
 
-        if ($session === null) {
+        if (null === $session) {
             $session = $sessionManager->createSession($user());
             $httpSession->set('completion_active_session_id', $session->getId());
         }
 
-        $sessionKey = 'completion_question_' . $session->getId();
+        $sessionKey = 'completion_question_'.$session->getId();
         $storedQuestion = $httpSession->get($sessionKey);
 
-        if ($storedQuestion !== null) {
+        if (null !== $storedQuestion) {
             $vocabulary = $vocabularyRepository->find($storedQuestion['wordId']);
             $question = $vocabulary
                 ? $completionGenerator->buildQuestionFromFixedChoices($vocabulary, $difficulty, $storedQuestion['choiceIds'])
@@ -65,7 +65,7 @@ final class CompletionController extends AbstractController
             $question = $completionGenerator->generateQuestion($difficulty, $excludedIds);
 
             if ($question) {
-                $choiceIds = array_map(fn($h) => $h->getId(), $question->choices);
+                $choiceIds = array_map(fn ($h) => $h->getId(), $question->choices);
 
                 $httpSession->set($sessionKey, [
                     'wordId' => $question->vocabulary->getId(),
@@ -100,7 +100,7 @@ final class CompletionController extends AbstractController
         VocabularyRepository $vocabularyRepository,
         CompletionAnswerChecker $completionAnswerChecker,
         SessionManager $sessionManager,
-        #[CurrentUser] User $user
+        #[CurrentUser] User $user,
     ): Response {
         $vocabularyId = $request->request->get('vocabularyId');
         $levelParam = $request->request->get('difficulty');
@@ -121,7 +121,7 @@ final class CompletionController extends AbstractController
             session: $session,
         );
 
-        $request->getSession()->remove('completion_question_' . $session->getId());
+        $request->getSession()->remove('completion_question_'.$session->getId());
         $sessionManager->closeSessionIfComplete($session);
 
         return $this->render('activity/completion/_result_modal.html.twig', [
@@ -141,14 +141,14 @@ final class CompletionController extends AbstractController
         SessionManager $sessionManager,
         ActivityLogRepository $activityLogRepository,
         XpTransactionRepository $xpTransactionRepository,
-        #[CurrentUser] User $user
+        #[CurrentUser] User $user,
     ): Response {
         $sessionId = (int) $request->query->get('session');
         $difficulty = DifficultyLevel::from($request->query->get('difficulty'));
 
         $session = $sessionManager->getSessionForUser($sessionId, $user);
 
-        if ($session === null) {
+        if (null === $session) {
             return $this->redirectToRoute('app_dashboard');
         }
 

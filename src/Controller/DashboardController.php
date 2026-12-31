@@ -7,9 +7,9 @@ use App\Repository\ActivityRepository;
 use App\Repository\XpTransactionRepository;
 use App\Service\LevelCalculator;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class DashboardController extends AbstractController
@@ -54,9 +54,8 @@ final class DashboardController extends AbstractController
         XpTransactionRepository $xpTransactionRepository,
         ActivityRepository $activityRepository,
         LevelCalculator $levelCalculator,
-        #[CurrentUser] User $user
+        #[CurrentUser] User $user,
     ): Response {
-        
         $xpTotal = $xpTransactionRepository->getTotalXpForUser($user);
         $globalProgression = $levelCalculator->calculProgress($xpTotal);
 

@@ -16,8 +16,8 @@ use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Core\Exception\BadCredentialsException;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class ProfileController extends AbstractController
@@ -35,9 +35,8 @@ final class ProfileController extends AbstractController
         XpTransactionRepository $xpTransactionRepository,
         ActivityRepository $activityRepository,
         LevelCalculator $levelCalculator,
-        #[CurrentUser] User $user
+        #[CurrentUser] User $user,
     ): Response {
-
         $xpTotal = $xpTransactionRepository->getTotalXpForUser($user);
         $globalProgression = $levelCalculator->calculProgress($xpTotal);
 
@@ -74,7 +73,7 @@ final class ProfileController extends AbstractController
             $newPlainPassword = $editProfileForm->get('plainPassword')->getData();
             $currentPassword = $editProfileForm->get('currentPassword')->getData();
 
-            if ($newEmail !== null || $newPlainPassword !== null) {
+            if (null !== $newEmail || null !== $newPlainPassword) {
                 try {
                     $accountEditor->updateProfile($user, $newEmail, $newPlainPassword, $currentPassword);
 
@@ -83,7 +82,7 @@ final class ProfileController extends AbstractController
                     return $this->redirectToRoute('app_profile_edit');
                 } catch (BadCredentialsException $e) {
                     $passwordError = 'Mot de passe actuel incorrect.';
-                    $passwordChangeAttempted = $newPlainPassword !== null;
+                    $passwordChangeAttempted = null !== $newPlainPassword;
                 }
             }
         }
@@ -102,7 +101,7 @@ final class ProfileController extends AbstractController
     public function editUsername(
         Request $request,
         AccountEditor $accountEditor,
-        #[CurrentUser] User $user
+        #[CurrentUser] User $user,
     ): Response {
         $form = $this->createForm(UsernameFormType::class, $user);
         $form->handleRequest($request);
@@ -126,7 +125,7 @@ final class ProfileController extends AbstractController
         Request $request,
         AccountDeleter $accountDeleter,
         Security $security,
-        #[CurrentUser] User $user
+        #[CurrentUser] User $user,
     ): Response {
         $form = $this->createForm(DeleteAccountFormType::class);
         $form->handleRequest($request);

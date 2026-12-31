@@ -33,7 +33,8 @@ final class AssemblageGenerator
         private readonly VocabularyRepository $vocabularyRepository,
         private readonly HiraganaRepository $hiraganaRepository,
         private readonly HiraganaGroupRepository $hiraganaGroupRepository,
-    ) {}
+    ) {
+    }
 
     public function generateGrid(DifficultyLevel $difficulty): ?AssemblageGrid
     {
@@ -42,7 +43,7 @@ final class AssemblageGenerator
         // Expansion iterative : mots partageant le maximum d'hiragana
         $vocabularies = $this->selectWordsByExpansion($difficulty, $min, $max);
 
-        if ($vocabularies === null) {
+        if (null === $vocabularies) {
             return null;
         }
 
@@ -58,7 +59,7 @@ final class AssemblageGenerator
 
         // Distracteurs selon le niveau
         $distractorCount = self::DISTRACTOR_COUNT[$difficulty->value];
-        $distractors = $difficulty === DifficultyLevel::DIFFICILE
+        $distractors = DifficultyLevel::DIFFICILE === $difficulty
             ? $this->findVisualDistractors(array_values($correctTiles), $correctIds, $distractorCount)
             : $this->hiraganaRepository->findRandomExcluding($correctIds, $distractorCount);
 
@@ -68,7 +69,7 @@ final class AssemblageGenerator
 
         return new AssemblageGrid(
             difficulty: $difficulty,
-            showRomaji: $difficulty === DifficultyLevel::FACILE,
+            showRomaji: DifficultyLevel::FACILE === $difficulty,
             tiles: $tiles,
         );
     }
@@ -95,7 +96,7 @@ final class AssemblageGenerator
 
         // Set initial d'hiragana depuis les parts du pivot
         $romajiSet = array_map(
-            fn($vh) => $vh->getHiragana()->getRomaji(),
+            fn ($vh) => $vh->getHiragana()->getRomaji(),
             $pivot->getVocabularyHiraganas()->toArray()
         );
 
@@ -107,7 +108,7 @@ final class AssemblageGenerator
         $iterations = 0;
 
         while (count($selectedWords) < self::WORDS_PER_GRID && $iterations < $maxIterations) {
-            $iterations++;
+            ++$iterations;
 
             // Cherche les mots composables depuis le set d'hiragana actuel
             $composable = $this->vocabularyRepository->findVocabularyComposableFrom(
@@ -119,7 +120,7 @@ final class AssemblageGenerator
             // Retire ceux deja selectionnes
             $composable = array_values(array_filter(
                 $composable,
-                fn($v) => !in_array($v->getId(), $excludeIds, true)
+                fn ($v) => !in_array($v->getId(), $excludeIds, true)
             ));
 
             if (!empty($composable)) {
@@ -131,7 +132,7 @@ final class AssemblageGenerator
                 // Plus de mots composables -> expansion du set avec un nouveau mot
                 $remaining = array_values(array_filter(
                     $candidates,
-                    fn($v) => !in_array($v->getId(), $excludeIds, true)
+                    fn ($v) => !in_array($v->getId(), $excludeIds, true)
                 ));
 
                 // pas assez de vocabulaire
@@ -144,7 +145,7 @@ final class AssemblageGenerator
 
                 // Etend le set d'hiragana avec les parts du mot d'expansion
                 $newRomaji = array_map(
-                    fn($vh) => $vh->getHiragana()->getRomaji(),
+                    fn ($vh) => $vh->getHiragana()->getRomaji(),
                     $expansion->getVocabularyHiraganas()->toArray()
                 );
                 $romajiSet = array_unique(array_merge($romajiSet, $newRomaji));
@@ -170,7 +171,7 @@ final class AssemblageGenerator
     {
         return new AssemblageGrid(
             difficulty: $difficulty,
-            showRomaji: $difficulty === DifficultyLevel::FACILE,
+            showRomaji: DifficultyLevel::FACILE === $difficulty,
             tiles: $this->hiraganaRepository->findByIdsPreservingOrder($tileHiraganaIds),
         );
     }
@@ -179,7 +180,8 @@ final class AssemblageGenerator
      * Pour le niveau Difficile : cherche des hiragana visuellement proches de chaque hiragana correct, complète avec du random si besoin.
      *
      * @param Hiragana[] $correctTiles
-     * @param int[] $correctIds
+     * @param int[]      $correctIds
+     *
      * @return Hiragana[]
      */
     private function findVisualDistractors(array $correctTiles, array $correctIds, int $count): array
@@ -198,7 +200,7 @@ final class AssemblageGenerator
         $distractors = array_values($distractors);
 
         if (count($distractors) < $count) {
-            $excludeIds = array_merge($correctIds, array_map(fn(Hiragana $h) => $h->getId(), $distractors));
+            $excludeIds = array_merge($correctIds, array_map(fn (Hiragana $h) => $h->getId(), $distractors));
             $filler = $this->hiraganaRepository->findRandomExcluding($excludeIds, $count - count($distractors));
             $distractors = array_merge($distractors, $filler);
         }

@@ -20,7 +20,8 @@ final class CalligraphieEvaluator
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly ActivityRepository $activityRepository,
-    ) {}
+    ) {
+    }
 
     public function evaluate(User $user, string $result): int
     {

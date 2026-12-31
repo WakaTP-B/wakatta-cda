@@ -2,10 +2,10 @@
 
 namespace App\Repository;
 
-use App\Entity\XpTransaction;
-use App\Entity\User;
 use App\Entity\Activity;
 use App\Entity\Session;
+use App\Entity\User;
+use App\Entity\XpTransaction;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 

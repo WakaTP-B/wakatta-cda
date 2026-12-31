@@ -11,10 +11,10 @@ use App\Service\QcmAnswerChecker;
 use App\Service\QcmGenerator;
 use App\Service\SessionManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 final class QcmController extends AbstractController
@@ -42,22 +42,22 @@ final class QcmController extends AbstractController
         $httpSession = $request->getSession();
 
         // On stocke l'ID de la session en cours dans la session HTTP, pour pouvoir retrouver la session côté serveur
-        $sessionIdParam = $httpSession->get('qcm_active_session_id_' . $difficulty->value);
+        $sessionIdParam = $httpSession->get('qcm_active_session_id_'.$difficulty->value);
 
-        $session = $sessionIdParam !== null
+        $session = null !== $sessionIdParam
             ? $qcmSessionManager->findOngoingSession((int) $sessionIdParam, $user)
             : null;
 
-        if ($session === null) {
+        if (null === $session) {
             $session = $qcmSessionManager->createSession($user);
-            $httpSession->set('qcm_active_session_id_' . $difficulty->value, $session->getId());
+            $httpSession->set('qcm_active_session_id_'.$difficulty->value, $session->getId());
         }
 
         // Le mot et les choix figés sont eux aussi stockés côté serveur
-        $sessionKey = 'qcm_question_' . $session->getId() . '_' . $difficulty->value;
+        $sessionKey = 'qcm_question_'.$session->getId().'_'.$difficulty->value;
         $storedQuestion = $httpSession->get($sessionKey);
 
-        if ($storedQuestion !== null) {
+        if (null !== $storedQuestion) {
             $vocabulary = $vocabularyRepository->find($storedQuestion['wordId']);
             $question = $vocabulary
                 ? $qcmGenerator->buildQuestionFromFixedChoices($vocabulary, $difficulty, $storedQuestion['choices'])
@@ -100,7 +100,7 @@ final class QcmController extends AbstractController
         VocabularyRepository $vocabularyRepository,
         QcmAnswerChecker $qcmAnswerChecker,
         SessionManager $sessionManager,
-        #[CurrentUser] User $user
+        #[CurrentUser] User $user,
     ): Response {
         // Récupération des données envoyées par le formulaire (champs cachés)
         $vocabularyId = $request->request->get('vocabularyId');
@@ -123,7 +123,7 @@ final class QcmController extends AbstractController
 
         // La question est répondue : on retire son état figé de la session HTTP,
         // pour que le prochain GET /vocabulaire en génère une nouvelle plutôt que de rejouer celle-ci.
-        $request->getSession()->remove('qcm_question_' . $session->getId() . '_' . $difficulty->value);
+        $request->getSession()->remove('qcm_question_'.$session->getId().'_'.$difficulty->value);
 
         // On check si la session est terminée (le récap s'affichera au clic sur "Suivant")
         $sessionManager->closeSessionIfComplete($session);
@@ -145,14 +145,14 @@ final class QcmController extends AbstractController
         SessionManager $sessionManager,
         ActivityLogRepository $activityLogRepository,
         XpTransactionRepository $xpTransactionRepository,
-        #[CurrentUser] User $user
+        #[CurrentUser] User $user,
     ): Response {
         $sessionId = (int) $request->query->get('session');
         $difficulty = DifficultyLevel::from($request->query->get('difficulty'));
 
         $session = $sessionManager->getSessionForUser($sessionId, $user);
 
-        if ($session === null) {
+        if (null === $session) {
             return $this->redirectToRoute('app_dashboard');
         }
 

@@ -20,7 +20,8 @@ final class QcmAnswerChecker
         private readonly ActivityRepository $activityRepository,
         private readonly DifficultyRepository $difficultyRepository,
         private readonly XpRuleRepository $xpRuleRepository,
-    ) {}
+    ) {
+    }
 
     /**
      * Check la réponse donnée par le joueur, enregistre le résultat en BDD
@@ -36,7 +37,7 @@ final class QcmAnswerChecker
         Session $session,
     ): array {
         // Check la réponse directement en BDD
-        $correctAnswer = $difficulty === DifficultyLevel::FACILE
+        $correctAnswer = DifficultyLevel::FACILE === $difficulty
             ? $vocabulary->getFrench()
             : $vocabulary->getHiragana();
 

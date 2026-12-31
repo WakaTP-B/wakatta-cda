@@ -7,8 +7,9 @@ use App\Repository\LevelSettingsRepository;
 class LevelCalculator
 {
     public function __construct(
-        private LevelSettingsRepository $levelSettingsRepository
-    ) {}
+        private LevelSettingsRepository $levelSettingsRepository,
+    ) {
+    }
 
     /** @return array{level: int, xpTotal: int, xpCurrentLevel: int, xpNextLevel: int, percent: int} */
     public function calculProgress(int $xp): array
@@ -21,7 +22,7 @@ class LevelCalculator
         $xpStep = $levelSettings->getBaseXp() + $levelSettings->getIncrement();
 
         while ($xp >= $xpRequired) {
-            $level++;
+            ++$level;
             $xpCurrentLevelStart = $xpRequired;
             $xpRequired += $xpStep;
             $xpStep += $levelSettings->getIncrement();
@@ -48,7 +49,6 @@ class LevelCalculator
             'percent' => $percent,
         ];
     }
-
 
     public function calculLevel(int $xp): int
     {

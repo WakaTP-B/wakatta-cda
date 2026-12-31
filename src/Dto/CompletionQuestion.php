@@ -9,7 +9,7 @@ use App\Enum\DifficultyLevel;
 final class CompletionQuestion
 {
     /**
-     * @param Hiragana[] $blanks Les hiragana corrects, dans l'ordre du mot
+     * @param Hiragana[] $blanks  Les hiragana corrects, dans l'ordre du mot
      * @param Hiragana[] $choices Tous les hiragana proposés (corrects + distracteurs), mélangés
      */
     public function __construct(
