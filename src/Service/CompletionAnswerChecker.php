@@ -26,7 +26,7 @@ final class CompletionAnswerChecker
      * Vérifie la séquence de hiragana soumise, enregistre le résultat en BDD
      *
      * @param int[] $submittedHiraganaIds La séquence proposée par le joueur, dans l'ordre cliqué
-     * @return array{isCorrect: bool, xpAmount: int}
+     * @return array{isCorrect: bool, xpAmount: int, correctWord: ?string, correctRomaji: ?string}
      */
     public function checkAnswer(
         User $user,

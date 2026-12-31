@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
 use App\Form\DeleteAccountFormType;
 use App\Form\EditProfileFormType;
 use App\Form\UsernameFormType;
@@ -15,6 +16,7 @@ use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Core\Exception\BadCredentialsException;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -33,8 +35,8 @@ final class ProfileController extends AbstractController
         XpTransactionRepository $xpTransactionRepository,
         ActivityRepository $activityRepository,
         LevelCalculator $levelCalculator,
+        #[CurrentUser] User $user
     ): Response {
-        $user = $this->getUser();
 
         $xpTotal = $xpTransactionRepository->getTotalXpForUser($user);
         $globalProgression = $levelCalculator->calculProgress($xpTotal);
@@ -59,7 +61,7 @@ final class ProfileController extends AbstractController
 
     #[Route('/profil/modifier', name: 'app_profile_edit', methods: ['GET', 'POST'])]
     #[IsGranted('ROLE_USER')]
-    public function edit(Request $request, AccountEditor $accountEditor): Response
+    public function edit(Request $request, AccountEditor $accountEditor, #[CurrentUser] User $user): Response
     {
         $editProfileForm = $this->createForm(EditProfileFormType::class);
         $editProfileForm->handleRequest($request);
@@ -74,7 +76,7 @@ final class ProfileController extends AbstractController
 
             if ($newEmail !== null || $newPlainPassword !== null) {
                 try {
-                    $accountEditor->updateProfile($this->getUser(), $newEmail, $newPlainPassword, $currentPassword);
+                    $accountEditor->updateProfile($user, $newEmail, $newPlainPassword, $currentPassword);
 
                     $this->addFlash('success', 'Votre compte a été mis à jour.');
 
@@ -89,7 +91,7 @@ final class ProfileController extends AbstractController
         return $this->render('profile/edit.html.twig', [
             'deleteAccountForm' => $this->createForm(DeleteAccountFormType::class),
             'editProfileForm' => $editProfileForm,
-            'usernameForm' => $this->createForm(UsernameFormType::class, $this->getUser()),
+            'usernameForm' => $this->createForm(UsernameFormType::class, $user),
             'passwordError' => $passwordError,
             'passwordChangeAttempted' => $passwordChangeAttempted,
         ]);
@@ -99,9 +101,10 @@ final class ProfileController extends AbstractController
     #[IsGranted('ROLE_USER')]
     public function editUsername(
         Request $request,
-        AccountEditor $accountEditor
+        AccountEditor $accountEditor,
+        #[CurrentUser] User $user
     ): Response {
-        $form = $this->createForm(UsernameFormType::class, $this->getUser());
+        $form = $this->createForm(UsernameFormType::class, $user);
         $form->handleRequest($request);
 
         if (!$form->isSubmitted() || !$form->isValid()) {
@@ -110,7 +113,7 @@ final class ProfileController extends AbstractController
             return $this->redirectToRoute('app_profile_edit');
         }
 
-        $accountEditor->updateUsername($this->getUser(), $form->get('username')->getData());
+        $accountEditor->updateUsername($user, $form->get('username')->getData());
 
         $this->addFlash('success', 'Nom d\'utilisateur mis à jour.');
 
@@ -123,6 +126,7 @@ final class ProfileController extends AbstractController
         Request $request,
         AccountDeleter $accountDeleter,
         Security $security,
+        #[CurrentUser] User $user
     ): Response {
         $form = $this->createForm(DeleteAccountFormType::class);
         $form->handleRequest($request);
@@ -134,7 +138,6 @@ final class ProfileController extends AbstractController
         }
 
         $submittedPassword = $form->get('password')->getData();
-        $user = $this->getUser();
 
         try {
             $accountDeleter->delete($user, $submittedPassword);

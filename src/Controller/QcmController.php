@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
 use App\Enum\DifficultyLevel;
 use App\Repository\ActivityLogRepository;
 use App\Repository\VocabularyRepository;
@@ -10,6 +11,7 @@ use App\Service\QcmAnswerChecker;
 use App\Service\QcmGenerator;
 use App\Service\SessionManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -25,6 +27,7 @@ final class QcmController extends AbstractController
         SessionManager $qcmSessionManager,
         ActivityLogRepository $activityLogRepository,
         VocabularyRepository $vocabularyRepository,
+        #[CurrentUser] User $user,
     ): Response {
         $levelParam = $request->query->get('level');
 
@@ -42,11 +45,11 @@ final class QcmController extends AbstractController
         $sessionIdParam = $httpSession->get('qcm_active_session_id_' . $difficulty->value);
 
         $session = $sessionIdParam !== null
-            ? $qcmSessionManager->findOngoingSession((int) $sessionIdParam, $this->getUser())
+            ? $qcmSessionManager->findOngoingSession((int) $sessionIdParam, $user)
             : null;
 
         if ($session === null) {
-            $session = $qcmSessionManager->createSession($this->getUser());
+            $session = $qcmSessionManager->createSession($user);
             $httpSession->set('qcm_active_session_id_' . $difficulty->value, $session->getId());
         }
 
@@ -97,6 +100,7 @@ final class QcmController extends AbstractController
         VocabularyRepository $vocabularyRepository,
         QcmAnswerChecker $qcmAnswerChecker,
         SessionManager $sessionManager,
+        #[CurrentUser] User $user
     ): Response {
         // Récupération des données envoyées par le formulaire (champs cachés)
         $vocabularyId = $request->request->get('vocabularyId');
@@ -107,10 +111,10 @@ final class QcmController extends AbstractController
         $vocabulary = $vocabularyRepository->find($vocabularyId);
         $difficulty = DifficultyLevel::from($levelParam);
 
-        $session = $sessionManager->findOngoingSession((int) $sessionId, $this->getUser());
+        $session = $sessionManager->findOngoingSession((int) $sessionId, $user);
 
         $result = $qcmAnswerChecker->checkAnswer(
-            user: $this->getUser(),
+            user: $user(),
             vocabulary: $vocabulary,
             difficulty: $difficulty,
             submittedAnswer: $submittedAnswer,
@@ -141,11 +145,12 @@ final class QcmController extends AbstractController
         SessionManager $sessionManager,
         ActivityLogRepository $activityLogRepository,
         XpTransactionRepository $xpTransactionRepository,
+        #[CurrentUser] User $user
     ): Response {
         $sessionId = (int) $request->query->get('session');
         $difficulty = DifficultyLevel::from($request->query->get('difficulty'));
 
-        $session = $sessionManager->getSessionForUser($sessionId, $this->getUser());
+        $session = $sessionManager->getSessionForUser($sessionId, $user);
 
         if ($session === null) {
             return $this->redirectToRoute('app_dashboard');

@@ -13,6 +13,7 @@ final class QcmGenerator
         private readonly VocabularyRepository $vocabularyRepository,
     ) {}
 
+    /** @param int[] $excludedVocabularyIds */
     public function generateQuestion(DifficultyLevel $difficulty, array $excludedVocabularyIds = []): ?QcmQuestion
     {
         $vocabulary = $this->vocabularyRepository->findVocabularyByDifficulty($difficulty->value, $excludedVocabularyIds);
@@ -29,6 +30,7 @@ final class QcmGenerator
         };
     }
 
+    /** @param Vocabulary[] $distractors */
     private function buildFrenchChoiceQuestion(Vocabulary $vocabulary, array $distractors, DifficultyLevel $difficulty): QcmQuestion
     {
         $choices = array_map(fn(Vocabulary $v) => $v->getFrench(), $distractors);
@@ -43,6 +45,7 @@ final class QcmGenerator
         );
     }
 
+    /** @param Vocabulary[] $distractors */
     private function buildHiraganaChoiceQuestion(Vocabulary $vocabulary, array $distractors, DifficultyLevel $difficulty): QcmQuestion
     {
         $choices = array_map(fn(Vocabulary $v) => $v->getHiragana(), $distractors);

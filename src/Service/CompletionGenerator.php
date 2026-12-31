@@ -21,6 +21,8 @@ final class CompletionGenerator
         private readonly HiraganaGroupRepository $hiraganaGroupRepository,
     ) {}
 
+
+    /** @param int[] $excludedVocabularyIds */
     public function generateQuestion(DifficultyLevel $difficulty, array $excludedVocabularyIds = []): ?CompletionQuestion
     {
         $vocabulary = $this->vocabularyRepository->findVocabularyByDifficulty($difficulty->value, $excludedVocabularyIds);

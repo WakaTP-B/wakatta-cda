@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Entity\User;
 use App\Enum\DifficultyLevel;
 use App\Repository\ActivityLogRepository;
 use App\Repository\XpTransactionRepository;
@@ -9,6 +10,7 @@ use App\Service\AssemblageAnswerChecker;
 use App\Service\AssemblageGenerator;
 use App\Service\SessionManager;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -25,6 +27,7 @@ final class AssemblageController extends AbstractController
         AssemblageGenerator $assemblageGenerator,
         SessionManager $sessionManager,
         XpTransactionRepository $xpTransactionRepository,
+        #[CurrentUser] User $user
     ): Response {
         $levelParam = $request->query->get('level');
 
@@ -42,7 +45,7 @@ final class AssemblageController extends AbstractController
         $storedGrid = $sessionIdParam !== null ? $httpSession->get('assemblage_grid_' . $sessionIdParam) : null;
 
         if ($sessionIdParam !== null && $storedGrid !== null) {
-            $session = $sessionManager->findOngoingSession((int) $sessionIdParam, $this->getUser());
+            $session = $sessionManager->findOngoingSession((int) $sessionIdParam, $user);
 
             if ($session === null) {
                 return $this->redirectToRoute('app_dashboard');
@@ -85,7 +88,7 @@ final class AssemblageController extends AbstractController
             return $this->redirectToRoute('app_dashboard');
         }
 
-        $session = $sessionManager->createSession($this->getUser());
+        $session = $sessionManager->createSession($user);
         $tileIds = array_map(fn($hiragana) => $hiragana->getId(), $grid->tiles);
 
         $httpSession->set('assemblage_active_session_id', $session->getId());
@@ -102,13 +105,14 @@ final class AssemblageController extends AbstractController
         Request $request,
         AssemblageAnswerChecker $assemblageAnswerChecker,
         SessionManager $sessionManager,
+        #[CurrentUser] User $user
     ): Response {
         $selectedIdsParam = $request->request->get('selected');
         $levelParam = $request->request->get('difficulty');
         $sessionIdParam = $request->request->get('sessionId');
 
         $difficulty = DifficultyLevel::from($levelParam);
-        $session = $sessionManager->findOngoingSession((int) $sessionIdParam, $this->getUser());
+        $session = $sessionManager->findOngoingSession((int) $sessionIdParam, $user);
 
         if ($session === null) {
             throw $this->createNotFoundException();
@@ -117,7 +121,7 @@ final class AssemblageController extends AbstractController
         $selectedIds = array_map('intval', explode(',', $selectedIdsParam));
 
         $result = $assemblageAnswerChecker->checkAnswer(
-            user: $this->getUser(),
+            user: $user,
             selectedHiraganaIds: $selectedIds,
             difficulty: $difficulty,
             session: $session,
@@ -137,11 +141,12 @@ final class AssemblageController extends AbstractController
         Request $request,
         SessionManager $sessionManager,
         XpTransactionRepository $xpTransactionRepository,
+        #[CurrentUser] User $user
     ): Response {
         $sessionIdParam = $request->request->get('sessionId');
         $levelParam = $request->request->get('difficulty');
 
-        $session = $sessionManager->getSessionForUser((int) $sessionIdParam, $this->getUser());
+        $session = $sessionManager->getSessionForUser((int) $sessionIdParam, $user);
 
         if ($session === null) {
             throw $this->createNotFoundException();
@@ -165,10 +170,11 @@ final class AssemblageController extends AbstractController
         Request $request,
         SessionManager $sessionManager,
         ActivityLogRepository $activityLogRepository,
+        #[CurrentUser] User $user
     ): Response {
         $sessionId = (int) $request->query->get('session');
         $difficulty = DifficultyLevel::from($request->query->get('difficulty'));
-        $session = $sessionManager->getSessionForUser($sessionId, $this->getUser());
+        $session = $sessionManager->getSessionForUser($sessionId, $user);
 
         if ($session === null) {
             return $this->redirectToRoute('app_dashboard');

@@ -10,6 +10,7 @@ class LevelCalculator
         private LevelSettingsRepository $levelSettingsRepository
     ) {}
 
+    /** @return array{level: int, xpTotal: int, xpCurrentLevel: int, xpNextLevel: int, percent: int} */
     public function calculProgress(int $xp): array
     {
         $levelSettings = $this->levelSettingsRepository->findOneBy([]);

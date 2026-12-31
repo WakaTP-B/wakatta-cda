@@ -26,7 +26,7 @@ final class QcmAnswerChecker
      * Check la réponse donnée par le joueur, enregistre le résultat en BDD
      * (ActivityLog + XpTransaction) et retourne si c'était correct + l'XP gagné/perdu.
      *
-     * @return array{isCorrect: bool, xpAmount: int}
+     * @return array{isCorrect: bool, xpAmount: int, correctAnswer: ?string, correctRomaji: ?string}
      */
     public function checkAnswer(
         User $user,
