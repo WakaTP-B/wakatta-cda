@@ -44,11 +44,11 @@ final class CompletionController extends AbstractController
         $sessionIdParam = $httpSession->get('completion_active_session_id');
 
         $session = null !== $sessionIdParam
-            ? $sessionManager->findOngoingSession((int) $sessionIdParam, $user())
+            ? $sessionManager->findOngoingSession((int) $sessionIdParam, $user)
             : null;
 
         if (null === $session) {
-            $session = $sessionManager->createSession($user());
+            $session = $sessionManager->createSession($user);
             $httpSession->set('completion_active_session_id', $session->getId());
         }
 
@@ -111,7 +111,7 @@ final class CompletionController extends AbstractController
         $difficulty = DifficultyLevel::from($levelParam);
         $submittedHiraganaIds = $submittedAnswer ? array_map('intval', explode(',', $submittedAnswer)) : [];
 
-        $session = $sessionManager->findOngoingSession((int) $sessionId, $user());
+        $session = $sessionManager->findOngoingSession((int) $sessionId, $user);
 
         $result = $completionAnswerChecker->checkAnswer(
             user: $user,
