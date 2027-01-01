@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
 
 class CompletionGeneratorTest extends TestCase
 {
-    // En facile : romaji affiché, hiragana du mot dans l'ordre, 4 intrus au hasard
+    // En facile : romaji affiché, hiragana du mot dans l'ordre, 4 distracteurs au hasard
     public function testFacile(): void
     {
         // Arrange
@@ -64,12 +64,12 @@ class CompletionGeneratorTest extends TestCase
         $vocabularyRepository = $this->createStub(VocabularyRepository::class);
         $vocabularyRepository->method('findVocabularyByDifficulty')->willReturn($motTire);
 
-        // Intrus au hasard : id 31 à 34
+        // Distracteurs au hasard : id 31 à 34
         $hiraganaRepository = $this->createStub(HiraganaRepository::class);
         $hiraganaRepository->method('findRandomExcluding')
             ->willReturn(array_map($this->hiragana(...), [31, 32, 33, 34]));
 
-        // Intrus ressemblants : ids 41 à 44, plus le 20 qui fait partie du mot
+        // Distracteurs ressemblants : ids 41 à 44, plus le 20 qui fait partie du mot
         $groupRepository = $this->createStub(HiraganaGroupRepository::class);
         $groupRepository->method('findVisuallySimilar')
             ->willReturn(array_map($this->hiragana(...), [20, 41, 42, 43, 44]));
